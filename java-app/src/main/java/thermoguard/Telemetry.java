@@ -5,9 +5,9 @@ import java.util.Map;
 
 /**
  * Application logic: parses one telemetry line, e.g.
- * "DATA;T=24.5;H=52.0;WIN=0;FAN=1;MODE=AUTO;ALARM=0".
+ * "DATA;T=24.5;H=52.0;WIN=0;MODE=AUTO;ALARM=0".
  */
-public record Telemetry(double temp, double hum, int window, boolean fan, String mode, boolean alarm) {
+public record Telemetry(double temp, double hum, int window, String mode, boolean alarm) {
     public static Telemetry parse(String line) {
         if (!line.startsWith("DATA;")) return null;
         Map<String, String> kv = new HashMap<>();
@@ -20,7 +20,6 @@ public record Telemetry(double temp, double hum, int window, boolean fan, String
                     Double.parseDouble(kv.get("T")),
                     Double.parseDouble(kv.get("H")),
                     Integer.parseInt(kv.get("WIN")),
-                    "1".equals(kv.get("FAN")),
                     kv.getOrDefault("MODE", "?"),
                     "1".equals(kv.get("ALARM")));
         } catch (Exception e) {

@@ -1,6 +1,6 @@
 // ThermoGuard — Server Cabinet Overheat Guard (Arduino UNO)
 // Reads temperature/humidity inside an equipment cabinet, streams them over Serial,
-// and reacts: vent flap (servo), status light (RGB), alarm (buzzer), cooling fan (relay).
+// and reacts: vent flap (servo), status light (RGB), alarm (buzzer).
 // Libraries: "DHT sensor library" (Adafruit), Servo
 #include <DHT.h>
 #include <Servo.h>
@@ -12,31 +12,20 @@
 #define LED_R 5
 #define LED_G 6
 #define LED_B 3
-#define RELAY_PIN 7      // cooling fan through the relay module
-
-// The lab's SINGLE RELAY 5V module is triggered LOW. Set to 0 if your module needs HIGH.
-#define RELAY_ACTIVE_LOW 1
 
 DHT dht(DHT_PIN, DHT_TYPE);
 Servo ventServo;
 
 bool autoMode = true;
-float tempLimit = 28.0;      // above -> vent opens, fan runs, alarm
+float tempLimit = 28.0;      // above -> vent opens, red LED, alarm
 float humLimit = 70.0;
-float fanOffGap = 1.5;       // hysteresis: fan stops only 1.5 °C below the limit
 int ventAngle = 0;           // 0 = flap closed, 90 = flap open
 bool buzzerManual = false;
-bool fanOn = false;
-bool fanManual = false;      // set by FAN ON / FAN OFF while in MANUAL mode
 unsigned long rateMs = 1000, lastSend = 0, lastBeep = 0;
 String line;
 
 void setLed(int r, int g, int b) { analogWrite(LED_R, r); analogWrite(LED_G, g); analogWrite(LED_B, b); }
 void setVent(int a) { ventAngle = constrain(a, 0, 180); ventServo.write(ventAngle); }
-void setFan(bool on) {
-  fanOn = on;
-  digitalWrite(RELAY_PIN, RELAY_ACTIVE_LOW ? !fanOn : fanOn);
-}
 void ack(const String& c) { Serial.print("ACK;"); Serial.println(c); }
 void err(const String& m) { Serial.print("ERR;"); Serial.println(m); }
 
@@ -44,7 +33,7 @@ void handle(String cmd) {
   cmd.trim(); cmd.toUpperCase();
   if (cmd.length() == 0) return;
   if (cmd == "PING") { Serial.println("PONG"); return; }
-  if (cmd == "MODE AUTO")   { autoMode = true;  fanManual = false; ack(cmd); return; }
+  if (cmd == "MODE AUTO")   { autoMode = true;  ack(cmd); return; }
   if (cmd == "MODE MANUAL") { autoMode = false; ack(cmd); return; }
   if (cmd.startsWith("WIN ")) {
     if (autoMode) { err("WIN_IN_AUTO"); return; }
@@ -61,8 +50,6 @@ void handle(String cmd) {
   }
   if (cmd == "BUZZ ON")  { buzzerManual = true;  ack(cmd); return; }
   if (cmd == "BUZZ OFF") { buzzerManual = false; noTone(BUZZER_PIN); ack(cmd); return; }
-  if (cmd == "FAN ON")   { if (autoMode) { err("FAN_IN_AUTO"); return; } fanManual = true;  setFan(true);  ack(cmd); return; }
-  if (cmd == "FAN OFF")  { if (autoMode) { err("FAN_IN_AUTO"); return; } fanManual = false; setFan(false); ack(cmd); return; }
   if (cmd.startsWith("THR T ")) {
     float v = cmd.substring(6).toFloat();
     if (v < 10 || v > 50) { err("BAD_LIMIT"); return; }
@@ -84,14 +71,12 @@ void handle(String cmd) {
 void setup() {
   Serial.begin(9600);
   pinMode(BUZZER_PIN, OUTPUT);
-  pinMode(RELAY_PIN, OUTPUT);
   pinMode(LED_R, OUTPUT); pinMode(LED_G, OUTPUT); pinMode(LED_B, OUTPUT);
   dht.begin();
   ventServo.attach(SERVO_PIN);
   setVent(0);
-  setFan(false);
   setLed(0, 0, 255);
-  Serial.println("HELLO;ThermoGuard;v2.0");
+  Serial.println("HELLO;ThermoGuard;v3.0");
 }
 
 void loop() {
@@ -111,21 +96,16 @@ void loop() {
     bool alarm = t > tempLimit || h > humLimit;
     if (autoMode) {
       setVent(alarm ? 90 : 0);
-      // Hysteresis on the fan: it starts at the limit and stops 1.5 °C below it,
-      // so the relay does not click on and off every second around the limit.
-      if (t > tempLimit) setFan(true);
-      else if (t < tempLimit - fanOffGap) setFan(false);
       if (alarm) setLed(255, 0, 0); else if (t < 18) setLed(0, 0, 255); else setLed(0, 255, 0);
     }
     Serial.print("DATA;T="); Serial.print(t, 1);
     Serial.print(";H="); Serial.print(h, 1);
     Serial.print(";WIN="); Serial.print(ventAngle);
-    Serial.print(";FAN="); Serial.print(fanOn ? 1 : 0);
     Serial.print(";MODE="); Serial.print(autoMode ? "AUTO" : "MANUAL");
     Serial.print(";ALARM="); Serial.println(alarm ? 1 : 0);
     if (alarm && autoMode) lastBeep = now;
   }
   // 3) Buzzer: short beep pattern without delay()
-  bool beepWanted = buzzerManual || fanManual || (autoMode && now - lastBeep < 300);
+  bool beepWanted = buzzerManual || (autoMode && now - lastBeep < 300);
   if (beepWanted && (now / 250) % 2 == 0) tone(BUZZER_PIN, 1000); else noTone(BUZZER_PIN);
 }
