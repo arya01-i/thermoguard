@@ -134,7 +134,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px;border-t
 <li><b>Observed in Wokwi:</b> at 35.5 °C the serial monitor reported <code>WIN=90</code> and <code>ALARM=1</code>; the LED was red and the vent opened.</li>
 <li><b>Observed recovery:</b> at 11.7 °C it reported <code>WIN=0</code> and <code>ALARM=0</code>; the LED showed the blue cold status and the vent closed.</li>
 <li>The recording above shows the temperature being changed and the prototype reacting in both directions.</li>
-<li>The Java GUI test and the real Arduino UNO demonstration are still to be completed before the final presentation.</li></ul></div></section>
+<li>The Java GUI opens on the laptop and shows the port selector, the four reading boxes, the chart and the control buttons; the real Arduino UNO demonstration is still to be completed before the final presentation.</li></ul></div></section>
 
 <section id="reflection"><div class="n">08</div><h2>Reflection</h2><div class="body">
 <p><b>Difficult:</b> reading serial data without freezing the GUI — solved with a background thread and <code>SwingUtilities.invokeLater</code>. Keeping the Arduino responsive while beeping — solved by replacing <code>delay()</code> with <code>millis()</code> timing.</p>
