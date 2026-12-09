@@ -24,8 +24,10 @@ Every part above is in the lab inventory, so the Wokwi circuit and the real boar
 ## How to Run
 1. Wokwi: create a new UNO project, paste `thermoguard.ino` and `diagram.json`, add library "DHT sensor library", press Play.
 2. Real board: set `DHT_TYPE DHT11`, upload with Arduino IDE.
-3. Requires JDK 17+ and Maven. `cd java-app && mvn compile exec:java`
-4. Pick the COM port, press **Connect**.
+3. In VS Code, use **File → Open Folder…** and open the whole `java-app` folder. Install Microsoft's **Extension Pack for Java**, wait for the project import to finish, then open `src/main/java/thermoguard/Main.java` and click **Run**.
+4. If VS Code says that `ClimateFrame` or `SerialService` cannot be resolved, press **Cmd+Shift+P** (Mac) or **Ctrl+Shift+P** (Windows), choose **Java: Clean Java Language Server Workspace**, then choose **Restart and delete**. Wait for Java to show **Ready**, then click **Run** again.
+5. Alternatively, with JDK 17+ and Maven installed, run `cd java-app && mvn compile exec:java`.
+6. Pick the COM port, press **Connect**. Without hardware, use **▶ Demo** to exercise the interface.
 
 ## Serial Protocol (9600 baud, one message = one line, `\n`)
 | Direction | Message | Meaning |
@@ -51,7 +53,10 @@ Errors: `UNKNOWN_CMD`, `BAD_ANGLE`, `BAD_LED`, `BAD_RATE`, `BAD_LIMIT`, `WIN_IN_
 ## Documentation
 GitHub Pages report: https://arya01-i.github.io/thermoguard/
 
-## Screenshots
-![Wokwi](docs/images/wokwi-circuit.png)
-![GUI](docs/images/gui.png)
-![Hardware](docs/images/hardware.jpg)
+## Evidence
+![Wokwi overheating test](docs/images/wokwi-circuit.png)
+![Wokwi recovery test](docs/images/wokwi-normal.png)
+
+[Watch the recorded Wokwi demonstration](docs/media/wokwi-demo.mp4)
+
+Still to add before the final submission: `docs/images/gui.png` (running Java window) and `docs/images/hardware.jpg` (real lab board).

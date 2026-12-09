@@ -32,7 +32,7 @@ th,td{padding:10px 14px;text-align:left;border-top:1px solid var(--border)}th{ba
 .mono,code{font-family:'JetBrains Mono',monospace}td.mono{color:var(--fg)}.dir{color:var(--accent)}
 pre{background:var(--code);color:var(--codefg);padding:16px;border-radius:10px;overflow-x:auto;font:14px 'JetBrains Mono'}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.pin{font:18px 'JetBrains Mono';color:var(--primary)}
-figure{margin:18px 0}figure img{width:100%;border-radius:12px;border:1px solid var(--border);background:var(--card)}
+figure{margin:18px 0}figure img,figure video{display:block;width:100%;border-radius:12px;border:1px solid var(--border);background:var(--card)}
 figcaption{font-size:13px;color:var(--muted)}.ph{display:none;padding:40px;text-align:center;border:2px dashed var(--border);border-radius:12px}
 .btn{display:inline-block;padding:12px 20px;border-radius:10px;background:var(--primary);color:#fff;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
 .btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--border)}
@@ -53,7 +53,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px;border-t
 <section id="overview"><div class="n">01</div><h2>Overview</h2><div class="body">
 <p>A server or network cabinet traps heat, and when the air inside gets too hot the equipment throttles or fails. ThermoGuard measures that air and reacts without a person: above the limit the vent flap opens, the light turns red and the buzzer beeps; when it cools the vent closes and the light turns green.</p>
 <p>The Arduino reads the DHT sensor every second and streams the values to the Java app. In <b>AUTO</b> mode the Arduino decides by itself: above the temperature or humidity limit it opens the servo vent, turns the LED red and beeps. In <b>MANUAL</b> mode the user drives the vent, LED and buzzer from the GUI.</p>
-<p>The prototype was built and tested in Wokwi first, then run on a real Arduino UNO from the lab.</p>
+<p>The prototype was built and tested in Wokwi first. The final step is to run it on a real Arduino UNO from the lab with the DHT11 sensor.</p>
 <figure><img src="images/hardware.jpg" alt="Real hardware setup" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="ph">Photo of the real hardware — add <code>docs/images/hardware.jpg</code></div><figcaption>Real setup: UNO, DHT11, servo vent, RGB LED, buzzer.</figcaption></figure>
 </div></section>
 
@@ -77,7 +77,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px;border-t
 <div class="box"><small>LED R / G / B</small><div class="pin">D5 / D6 / D3</div></div>
 <div class="box"><small>Power</small><div class="pin">5V / GND</div></div></div>
 <p>The three LED channels each run through a 220 Ω resistor to limit current. The servo and sensor share 5V and GND with the board. The full Wokwi circuit is in <code>arduino/diagram.json</code>.</p>
-<figure><img src="images/wokwi-circuit.png" alt="Wokwi circuit" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="ph">Wokwi screenshot — add <code>docs/images/wokwi-circuit.png</code></div><figcaption>Wokwi simulation of the circuit.</figcaption></figure>
+<figure><img src="images/wokwi-circuit.png" alt="Wokwi overheating test at 35.5 degrees Celsius"><figcaption>Overheating test: 35.5 °C, red LED, servo vent at 90°, alarm active.</figcaption></figure>
+<figure><img src="images/wokwi-normal.png" alt="Wokwi recovery test at 11.7 degrees Celsius"><figcaption>Recovery test: 11.7 °C, blue cold-status LED, vent closed, no alarm.</figcaption></figure>
+<figure><video controls preload="metadata" poster="images/wokwi-circuit.png"><source src="media/wokwi-demo.mp4" type="video/mp4">Your browser cannot play the video. <a href="media/wokwi-demo.mp4">Download the demonstration</a>.</video><figcaption>Recorded Wokwi demonstration: raising and lowering the temperature changes the vent, light and alarm.</figcaption></figure>
 </div></section>
 
 <section id="gui"><div class="n">04</div><h2>Java GUI</h2><div class="body">
@@ -129,11 +131,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px;border-t
 </div></section>
 
 <section id="results"><div class="n">07</div><h2>Results</h2><div class="body"><ul>
-<li>Live temperature and humidity in the GUI every second, with a chart of the last 60 readings.</li>
-<li>AUTO: above 28 °C the vent opens, the LED turns red and the buzzer beeps; it returns to green when it cools.</li>
-<li>MANUAL: the slider moves the servo vent, buttons set LED colour and buzzer; every command is acknowledged.</li>
-<li>Wrong port, unplugged cable, silent board and invalid commands produce clear messages; the app reconnects automatically.</li>
-<li>Demo mode runs the whole scenario in under 25 seconds.</li></ul></div></section>
+<li><b>Observed in Wokwi:</b> at 35.5 °C the serial monitor reported <code>WIN=90</code> and <code>ALARM=1</code>; the LED was red and the vent opened.</li>
+<li><b>Observed recovery:</b> at 11.7 °C it reported <code>WIN=0</code> and <code>ALARM=0</code>; the LED showed the blue cold status and the vent closed.</li>
+<li>The recording above shows the temperature being changed and the prototype reacting in both directions.</li>
+<li>The Java GUI test and the real Arduino UNO demonstration are still to be completed before the final presentation.</li></ul></div></section>
 
 <section id="reflection"><div class="n">08</div><h2>Reflection</h2><div class="body">
 <p><b>Difficult:</b> reading serial data without freezing the GUI — solved with a background thread and <code>SwingUtilities.invokeLater</code>. Keeping the Arduino responsive while beeping — solved by replacing <code>delay()</code> with <code>millis()</code> timing.</p>
