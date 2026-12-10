@@ -24,10 +24,13 @@ Every part above is in the lab inventory, so the Wokwi circuit and the real boar
 ## How to Run
 1. Wokwi: create a new UNO project, paste `thermoguard.ino` and `diagram.json`, add library "DHT sensor library", press Play.
 2. Real board: set `DHT_TYPE DHT11`, upload with Arduino IDE.
-3. In VS Code, use **File → Open Folder…** and open the whole `java-app` folder. Install Microsoft's **Extension Pack for Java**, wait for the project import to finish, then open `src/main/java/thermoguard/Main.java` and click **Run**.
-4. If VS Code says that `ClimateFrame` or `SerialService` cannot be resolved, press **Cmd+Shift+P** (Mac) or **Ctrl+Shift+P** (Windows), choose **Java: Clean Java Language Server Workspace**, then choose **Restart and delete**. Wait for Java to show **Ready**, then click **Run** again.
-5. Alternatively, with JDK 17+ and Maven installed, run `cd java-app && mvn compile exec:java`.
-6. Pick the COM port, press **Connect**. Without hardware, use **▶ Demo** to exercise the interface.
+3. **Easiest way to run the app (no VS Code, no Maven):** unzip the project, open the `java-app` folder and double-click **`thermoguard.jar`**. If nothing happens, open a terminal in that folder and run `java -jar thermoguard.jar`. This needs Java 17 or newer installed on the computer.
+4. In VS Code, use **File → Open Folder…** and open the whole `java-app` folder. Install Microsoft's **Extension Pack for Java**, wait for the project import to finish, then open `src/main/java/thermoguard/Main.java` and click **Run**.
+5. If VS Code says that `ClimateFrame` or `SerialService` cannot be resolved, press **Cmd+Shift+P** (Mac) or **Ctrl+Shift+P** (Windows), choose **Java: Clean Java Language Server Workspace**, then choose **Restart and delete**. Wait for Java to show **Ready**, then click **Run** again.
+6. Alternatively, with JDK 17+ and Maven installed, run `cd java-app && mvn compile exec:java`.
+7. Pick the COM port, press **Connect**. Without hardware, use **▶ Demo** to exercise the interface.
+
+A one-page printable checklist for the lab session is in [`docs/lab-card.html`](docs/lab-card.html).
 
 ## Serial Protocol (9600 baud, one message = one line, `\n`)
 | Direction | Message | Meaning |

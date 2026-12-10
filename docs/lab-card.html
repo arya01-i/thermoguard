@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThermoGuard — Lab Session Card</title>
+<style>
+  :root { --ink:#1a1a1a; --line:#c9c9c9; --soft:#f4f2ee; --accent:#8a3324; }
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: var(--ink); margin: 0; padding: 28px; background: #fff; line-height: 1.5; }
+  .page { max-width: 820px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: .3px; }
+  .sub { margin: 0 0 22px; font-size: 14px; color: #555; font-style: italic; }
+  h2 { font-size: 17px; margin: 26px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--ink); }
+  ol, ul { margin: 8px 0 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-family: Arial, Helvetica, sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  code { font-family: "Courier New", monospace; background: var(--soft); padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+  .box { border: 1px solid var(--line); background: var(--soft); padding: 12px 14px; margin-top: 12px; font-size: 14px; }
+  .say { border-left: 4px solid var(--accent); padding: 10px 14px; margin-top: 12px; font-size: 15px; }
+  .foot { margin-top: 26px; font-size: 12px; color: #666; border-top: 1px solid var(--line); padding-top: 8px; }
+  @media print {
+    body { padding: 10mm; }
+    h2 { page-break-after: avoid; }
+    .page { max-width: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>ThermoGuard — Lab Session Card</h1>
+<p class="sub">Server Cabinet Overheat Guard · print this page and take it to Lab 5-101</p>
+
+<h2>1. What to bring</h2>
+<ul>
+  <li>This printed card</li>
+  <li>The <strong>thermoguard.zip</strong> file on a USB stick (or download it from <code>github.com/arya01-i/thermoguard</code>)</li>
+  <li>Arduino UNO R3, DHT11 sensor, micro servo 9G, RGB LED module, passive buzzer</li>
+  <li>Breadboard, jumper wires, 3 × 220 Ω resistors, USB printer cable (USB-B)</li>
+</ul>
+
+<h2>2. Build the circuit</h2>
+<table>
+  <tr><th>Part</th><th>Arduino pin</th><th>Other wires</th></tr>
+  <tr><td>DHT11 sensor</td><td><code>D2</code></td><td>VCC → 5V, GND → GND</td></tr>
+  <tr><td>Micro servo 9G</td><td><code>D9</code></td><td>red → 5V, black/brown → GND</td></tr>
+  <tr><td>Buzzer</td><td><code>D8</code></td><td>other leg → GND</td></tr>
+  <tr><td>RGB LED — red</td><td><code>D5</code></td><td>through a 220 Ω resistor → GND</td></tr>
+  <tr><td>RGB LED — green</td><td><code>D6</code></td><td>through a 220 Ω resistor → GND</td></tr>
+  <tr><td>RGB LED — blue</td><td><code>D3</code></td><td>through a 220 Ω resistor → GND</td></tr>
+</table>
+<div class="box">Common rule: every <strong>GND</strong> on the parts connects to a <strong>GND</strong> on the Arduino. Nothing goes to 5V without a resistor on the LED legs.</div>
+
+<h2>3. Upload the code</h2>
+<ol>
+  <li>Open the Arduino IDE on the lab computer.</li>
+  <li>Open <code>arduino/thermoguard_lab/thermoguard_lab.ino</code> from the ZIP. (It is already set to <code>DHT11</code> — do not change it.)</li>
+  <li>Menu <strong>Tools → Board → Arduino UNO</strong>, then pick the COM port that appears.</li>
+  <li>Click <strong>Upload</strong>. Wait for "Done uploading".</li>
+</ol>
+
+<h2>4. Open the Java app</h2>
+<ol>
+  <li>Unzip <strong>thermoguard.zip</strong>.</li>
+  <li>Go into <code>java-app</code>.</li>
+  <li>Double-click <strong>thermoguard.jar</strong>.
+      <br>If nothing opens, open a terminal in that folder and type: <code>java -jar thermoguard.jar</code></li>
+  <li>The ThermoGuard window appears with the port list at the top.</li>
+</ol>
+<div class="box">If the computer says Java is not installed, install "Java 17" (or newer) first, then try again.</div>
+
+<h2>5. Connect and show it working</h2>
+<ol>
+  <li>Pick the board's port from the dropdown (Windows: <code>COM3</code> or similar · Mac: <code>cu.usbmodem…</code>).</li>
+  <li>Click <strong>Connect</strong>. The status changes to <strong>Connected</strong> and the numbers start filling in.</li>
+  <li>Warm the sensor with your fingers until the temperature passes <strong>28 °C</strong>.</li>
+  <li>Point at the four things happening at once: <strong>red light · buzzer beeps · servo arm opens · Alarm shows ALARM</strong>.</li>
+  <li>Let it cool. Point at the recovery: <strong>green light · silence · servo closes · Alarm shows OK</strong>.</li>
+  <li>Click <strong>▶ Demo Mode</strong> to show the manual controls.</li>
+</ol>
+
+<h2>6. What to say (2 minutes)</h2>
+<div class="say">
+  "A server cabinet traps heat, and when it gets too hot the equipment inside can fail. ThermoGuard watches the air inside the cabinet and reacts on its own.<br><br>
+  The Arduino reads the temperature and humidity every second and sends them to my Java program over the USB cable. The Java window shows the live readings, a chart, and a log file.<br><br>
+  When the temperature goes above 28 degrees, the Arduino opens the vent flap, turns the light red and sounds the buzzer. When it cools down, everything returns to normal by itself.<br><br>
+  I built and tested it in Wokwi first, then on the real board in this lab."
+</div>
+
+<h2>7. Take evidence before you leave</h2>
+<ul>
+  <li>A <strong>photo of the wired board</strong> on the desk → save as <code>hardware.jpg</code></li>
+  <li>A <strong>screenshot of the Java window showing real numbers</strong> → save as <code>gui-live.png</code></li>
+  <li>A short <strong>video</strong> of heating and cooling → 30–60 seconds is enough</li>
+</ul>
+
+<p class="foot">Report: https://arya01-i.github.io/thermoguard/ · Repo: https://github.com/arya01-i/thermoguard</p>
+
+</div>
+</body>
+</html>
